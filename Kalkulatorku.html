@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kalkulator IJP - KBG & Surety Bond</title>
+
+  <!-- Font (opsional, bikin lebih modern) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2e;
+      --card2:#0c1628;
+      --text:#eaf0ff;
+      --muted:#b8c4e6;
+      --line:rgba(255,255,255,0.10);
+      --accent:#3b82f6;
+      --accent2:#22c55e;
+      --danger:#ef4444;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --shadow2: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 20% 0%, rgba(59,130,246,.28), transparent 60%),
+        radial-gradient(900px 420px at 80% 15%, rgba(34,197,94,.18), transparent 55%),
+        radial-gradient(700px 360px at 50% 100%, rgba(168,85,247,.14), transparent 55%),
+        var(--bg);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:36px 14px 90px;
+    }
+
+    .wrap{
+      width: min(980px, 100%);
+      display:grid;
+      gap:18px;
+      grid-template-columns: 1fr;
+      align-items:start;
+    }
+
+    @media (max-width: 900px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .header{
+      padding:18px 18px 16px;
+      background:
+        linear-gradient(135deg, rgba(59,130,246,.35), rgba(34,197,94,.18)),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));
+      border-bottom:1px solid var(--line);
+      position:relative;
+      text-align: center;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      color: var(--muted);
+      font-size:12px;
+      font-weight:600;
+    }
+    .title{
+      margin:10px 0 0;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+    .subtitle{
+      margin:8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .content{
+      padding:18px;
+      background: linear-gradient(180deg, rgba(15,26,46,.78), rgba(15,26,46,.55));
+    }
+
+    .grid{
+      display:grid;
+      gap:12px;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 520px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    label{
+      display:block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 10px 0 6px;
+      font-weight: 600;
+      letter-spacing:.2px;
+    }
+
+    .field{
+      position:relative;
+    }
+
+    input, select{
+      width:100%;
+      padding:12px 12px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline:none;
+      transition: .18s ease;
+      font-size: 14px;
+    }
+    input:focus, select:focus{
+      border-color: rgba(59,130,246,.55);
+      box-shadow: 0 0 0 4px rgba(59,130,246,.18);
+    }
+    input[disabled]{
+      opacity: .9;
+      background: rgba(0,0,0,.12);
+      color: rgba(234,240,255,.85);
+      cursor:not-allowed;
+    }
+
+    .row{ display:none; }
+    .row.show{ display:block; }
+
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+      line-height: 1.4;
+      opacity:.95;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      margin-top: 14px;
+    }
+    button{
+      flex:1;
+      border:none;
+      cursor:pointer;
+      padding:12px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      letter-spacing:.2px;
+      color: white;
+      transition: .18s ease;
+      box-shadow: var(--shadow2);
+    }
+    .btn-primary{
+      background: linear-gradient(135deg, rgba(59,130,246,1), rgba(34,197,94, .85));
+    }
+    .btn-primary:hover{ transform: translateY(-1px); }
+    .btn-secondary{
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.12);
+      color: var(--text);
+    }
+    .btn-secondary:hover{ background: rgba(255,255,255,.14); transform: translateY(-1px); }
+
+    /* Result card */
+    #hasilPerhitungan{
+      display:none;
+      margin-top:16px;
+      padding:14px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.12);
+      background:
+        radial-gradient(650px 220px at 10% 0%, rgba(59,130,246,.18), transparent 55%),
+        radial-gradient(650px 220px at 90% 20%, rgba(34,197,94,.12), transparent 55%),
+        rgba(0,0,0,.20);
+      animation: pop .22s ease-out;
+    }
+    @keyframes pop{
+      from{ transform: translateY(6px); opacity:0; }
+      to{ transform: translateY(0); opacity:1; }
+    }
+
+    .result-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin:0 0 10px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing:.2px;
+    }
+    .pill{
+      font-size:12px;
+      color: var(--muted);
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      padding:6px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .rows{
+      display:grid;
+      gap:10px;
+    }
+    .r{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+    }
+    .r span:first-child{
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .r span:last-child{
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .total{
+      margin-top: 10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(34,197,94,.22), rgba(59,130,246,.20));
+      border:1px solid rgba(255,255,255,.14);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      font-weight: 900;
+      letter-spacing:.2px;
+    }
+
+    /* Floating music widget */
+    .music-fab{
+      position: fixed;
+      flex-wrap: wrap;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .fab-btn{
+      border:none;
+      cursor:pointer;
+      border-radius: 999px;
+      padding: 12px 14px;
+      font-weight: 900;
+      color: var(--text);
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow2);
+      transition: .18s ease;
+    }
+    .fab-btn:hover{ background: rgba(255,255,255,.14); transform: translateY(-1px); }
+
+    .music-panel{
+      width: min(360px, calc(100vw - 32px));
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(10,16,30,.72);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display:none;
+    }
+    .music-panel.show{ display:block; }
+    .music-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom: 10px;
+    }
+    .music-head .name{
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing:.2px;
+    }
+    .music-head .small{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    audio{
+      width:100%;
+    }
+  
+    /* ===== Mobile tweaks (agar music player tidak kebesaran di HP) ===== */
+    @media (max-width: 520px){
+      body{ padding: 22px 12px 110px; }
+
+      /* Biar tombol musik tidak makan tempat & panel full-width */
+      .music-fab{
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        justify-content: flex-end;
+      }
+      .music-panel{
+        width: 100%;
+        max-height: 62vh;
+        overflow: auto;
+      }
+      .fab-btn{
+        padding: 10px 12px;
+      }
+      audio{
+        width: 100%;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- MAIN CARD -->
+    <section class="card">
+      <div class="header">
+        <div class="badge">🧮 <b>Kalkulator IJP Kontra Bank Garansi & Surety Bond<b></div>
+	
+        <h1 class="title">PT Jamkrindo Semarang</h1>
+        <p class="subtitle">
+          Tools untuk menghitung <b>Service Charge</b> dengan cepat dan tepat.
+        </p>
+      </div>
+
+      <div class="content">
+        <div class="grid">
+          <div class="field">
+            <label>Produk</label>
+            <select id="produk" onchange="onProdukChange()">
+              <option value="KBG">Kontra Bank Garansi</option>
+              <option value="SB">Surety Bond</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KBG fields -->
+        <div id="kbgFields" class="row show">
+          <div class="grid">
+            <div class="field">
+              <label>Jenis Jaminan (KBG)</label>
+              <select id="layananKBG">
+                <option>Jaminan Penawaran</option>
+                <option>Jaminan Pelaksanaan</option>
+                <option>Jaminan Uang Muka</option>
+                <option>Jaminan Pemeliharaan</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Bank</label>
+              <select id="bankKBG">
+                <option>Bank Negara Indonesia</option>
+                <option>Bank Jateng</option>
+                <option>Bank Rakyat Indonesia</option>
+                <option>Bank Mandiri</option>
+              </select>
+            </div>
+          </div>
+          <div class="hint">Tips: Pastikan bank dan jenis jaminan sesuai dokumen pengajuan.</div>
+        </div>
+
+        <!-- SB fields -->
+        <div id="sbFields" class="row">
+          <div class="field">
+            <label>Jenis Jaminan (Surety Bond)</label>
+            <select id="jenisJaminanSB">
+              <option value="0.00132">Jaminan Penawaran</option>
+              <option value="0.00212">Jaminan Pelaksanaan</option>
+              <option value="0.00266">Jaminan Uang Muka</option>
+              <option value="0.00212">Jaminan Pemeliharaan</option>
+            </select>
+            <div class="hint">Tarif SB mengikuti rate per jenis jaminan dan skema per 90 hari.</div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Nilai Jaminan (Input Angka)</label>
+            <input type="text" id="nilaiJaminan" placeholder="Contoh: 250000000"   inputmode="decimal" autocomplete="off" placeholder="Contoh: 1.000.000,50" />
+            <div class="hint">Bisa ketik atau paste dari Excel (contoh: 1.000.000,50 atau 1000000,50).</div>
+          </div>
+
+          <div class="field">
+            
+          </div>
+        </div>
+
+
+        <div class="field">
+          <label>Jangka Waktu (Hari)</label>
+          <input type="number" id="jangkaWaktu" placeholder="Contoh: 120" />
+          <div class="hint">Isi jumlah hari masa berlaku jaminan.</div>
+        </div>
+
+
+        <div class="actions">
+          <button class="btn-primary" onclick="hitung()">✅ Hitung IJP</button>
+          <button class="btn-secondary" onclick="hapusData()">♻️ Reset</button>
+        </div>
+
+        <div id="hasilPerhitungan">
+          <div class="result-title">
+            <span>Ringkasan Service Charge</span>
+            <span class="pill" id="outProduk"></span>
+          </div>
+
+          <div class="rows">
+            <div class="r"><span>Tarif</span><span id="tarif"></span></div>
+            <div class="r" id="rowTarifMinimal"><span>Tarif Minimal</span><span id="tarifMinimal"></span></div>
+            <div class="r"><span>Biaya Admin</span><span id="biayaAdmin"></span></div>
+            <div class="r"><span>Biaya Materai</span><span id="biayaMaterai"></span></div>
+            <div class="r"><span>IJP</span><span id="ijp"></span></div>
+          </div>
+
+          <div class="total">
+            <span>Total Charge</span>
+            <span id="totalCharge"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    
+
+  </div>
+
+  <!-- Floating Music Player -->
+  <div class="music-fab">
+    <div id="musicPanel" class="music-panel">
+      <div class="music-head">
+        <div>
+          <div class="name">🎶 Gambang Semarang</div>
+          <div class="small">Musik latar (opsional)</div>
+        </div>
+        <button class="fab-btn" type="button" onclick="toggleMusicPanel()">✖</button>
+      </div>
+      <audio id="bgMusic" controls preload="none">
+        <source id="musicSrc" src="" type="audio/mpeg">
+        Browser Anda tidak mendukung pemutar audio.
+      </audio>
+      <div class="hint" style="margin-top:8px;">Klik play untuk mulai. Panel bisa ditutup.</div>
+    </div>
+
+    <button class="fab-btn" type="button" onclick="toggleMusicPanel()">🎵 Musik</button>
+  </div>
+
+<script>
+  // ===== Helpers: parsing & formatting angka (support desimal & paste dari Excel) =====
+function detectDecimalInfo(raw){
+  // Mengembalikan {decimals: 0..2} berdasarkan pola input terakhir (koma/titik)
+  const s = String(raw || "").trim();
+  const lastComma = s.lastIndexOf(",");
+  const lastDot = s.lastIndexOf(".");
+  let decSep = null;
+  if (lastComma > -1 || lastDot > -1){
+    decSep = (lastComma > lastDot) ? "," : ".";
+  }
+  if (!decSep) return { decimals: 0 };
+
+  const parts = s.split(decSep);
+  const frac = (parts.length > 1 ? parts[parts.length - 1] : "").replace(/[^0-9]/g,"");
+  return { decimals: Math.min(frac.length, 2) };
+}
+
+function parseLocalizedNumber(raw){
+  // Support: 1.000.000,50 (ID), 1,000,000.50 (US), 1000000,50, Rp 1.000.000,50, dll
+  if (raw === null || raw === undefined) return NaN;
+  let s = String(raw).trim();
+
+  // Ambil hanya digit, pemisah ribuan/desimal, dan minus
+  s = s.replace(/[^0-9.,-]/g, "");
+
+  // Simpan tanda minus jika ada
+  let sign = "";
+  if (s.includes("-")){
+    sign = "-";
+    s = s.replace(/-/g, "");
+  }
+
+  const lastComma = s.lastIndexOf(",");
+  const lastDot = s.lastIndexOf(".");
+  let decSep = null;
+  if (lastComma > -1 || lastDot > -1){
+    decSep = (lastComma > lastDot) ? "," : ".";
+  }
+
+  if (!decSep){
+    const intPart = s.replace(/[.,]/g,"");
+    return intPart ? parseFloat(sign + intPart) : NaN;
+  }
+
+  const parts = s.split(decSep);
+  const intPart = (parts[0] || "").replace(/[.,]/g,"");
+  const fracPart = (parts.slice(1).join("") || "").replace(/[.,]/g,"").slice(0,2);
+
+  if (!intPart && !fracPart) return NaN;
+  const numStr = sign + (intPart || "0") + (fracPart ? ("." + fracPart) : "");
+  return parseFloat(numStr);
+}
+
+function formatCurrencyIDR(number, decimals){
+  const d = Number.isFinite(decimals) ? decimals : 0;
+  return new Intl.NumberFormat("id-ID",{
+    style:"currency",
+    currency:"IDR",
+    minimumFractionDigits: d,
+    maximumFractionDigits: d
+  }).format(number);
+}
+
+function formatNumberID(number, decimals){
+  const d = Number.isFinite(decimals) ? decimals : 0;
+  return new Intl.NumberFormat("id-ID",{
+    minimumFractionDigits: d,
+    maximumFractionDigits: d
+  }).format(number);
+}
+
+function formatPercent(value){
+  return (value*100).toFixed(3) + "%";
+}
+
+function updateNilaiJaminanUI(formatInput){
+  const input = document.getElementById("nilaiJaminan");
+  const display = document.getElementById("nilaiJaminanRp");
+  const raw = input.value;
+
+  const info = detectDecimalInfo(raw);
+  const num = parseLocalizedNumber(raw);
+
+  if (!Number.isFinite(num)){
+    input.dataset.value = "";
+    input.dataset.decimals = "0";
+    display.value = "Rp 0";
+    return;
+  }
+
+  input.dataset.value = String(num);
+  input.dataset.decimals = String(info.decimals);
+
+  display.value = formatCurrencyIDR(num, info.decimals);
+
+  if (formatInput){
+    input.value = formatNumberID(num, info.decimals);
+  }
+}
+
+// Dipanggil setelah DOM siap
+function initNilaiJaminanHandlers(){
+  const input = document.getElementById("nilaiJaminan");
+  if (!input) return;
+
+  input.addEventListener("input", () => updateNilaiJaminanUI(false));
+  input.addEventListener("blur", () => updateNilaiJaminanUI(true));
+
+  // Paste dari Excel: langsung rapi
+  input.addEventListener("paste", (e) => {
+    const text = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+    if (!text) return; // biarkan default jika kosong
+    e.preventDefault();
+
+    // Ambil hanya sel pertama kalau user paste range (tab/newline)
+    const firstCell = text.split(/\r?\n|\t/)[0];
+    input.value = firstCell;
+    updateNilaiJaminanUI(true);
+  });
+}
+
+  function onProdukChange(){
+    const p = document.getElementById("produk").value;
+    document.getElementById("kbgFields").classList.toggle("show", p==="KBG");
+    document.getElementById("sbFields").classList.toggle("show", p==="SB");
+  }
+
+  function toggleMusicPanel(){
+    document.getElementById("musicPanel").classList.toggle("show");
+  }
+
+  // ====== DATA KBG ======
+  const dataKBG = [
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"0-90","Tarif":0.003,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Penawaran","JangkaWaktu":"0-90","Tarif":0.003,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"0-90","Tarif":0.003,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Penawaran","JangkaWaktu":"0-90","Tarif":0.003,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"91-180","Tarif":0.0035,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Penawaran","JangkaWaktu":"91-180","Tarif":0.005,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"91-180","Tarif":0.003,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Penawaran","JangkaWaktu":"91-180","Tarif":0.003,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"181-270","Tarif":0.004,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Penawaran","JangkaWaktu":"181-270","Tarif":0.006,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"181-270","Tarif":0.003,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Penawaran","JangkaWaktu":"181-270","Tarif":0.003,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"271-365","Tarif":0.0045,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Penawaran","JangkaWaktu":"271-365","Tarif":0.006,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"271-365","Tarif":0.004,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Penawaran","JangkaWaktu":"271-365","Tarif":0.004,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"366-1825","Tarif":0.0045,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Penawaran","JangkaWaktu":"366-1825","Tarif":0.006,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Penawaran","JangkaWaktu":"366-1825","Tarif":0.004,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Penawaran","JangkaWaktu":"366-1825","Tarif":0.004,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    // Uang Muka
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"0-90","Tarif":0.006,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Uang Muka","JangkaWaktu":"0-90","Tarif":0.0063,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"0-90","Tarif":0.006,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Uang Muka","JangkaWaktu":"0-90","Tarif":0.006,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"91-180","Tarif":0.01,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Uang Muka","JangkaWaktu":"91-180","Tarif":0.0125,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"91-180","Tarif":0.00875,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Uang Muka","JangkaWaktu":"91-180","Tarif":0.0088,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"181-270","Tarif":0.0125,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Uang Muka","JangkaWaktu":"181-270","Tarif":0.0188,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"181-270","Tarif":0.012,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Uang Muka","JangkaWaktu":"181-270","Tarif":0.012,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"271-365","Tarif":0.015,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Uang Muka","JangkaWaktu":"271-365","Tarif":0.025,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"271-365","Tarif":0.015,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Uang Muka","JangkaWaktu":"271-365","Tarif":0.015,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"366-1825","Tarif":0.015,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Uang Muka","JangkaWaktu":"366-1825","Tarif":0.025,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Uang Muka","JangkaWaktu":"366-1825","Tarif":0.015,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Uang Muka","JangkaWaktu":"366-1825","Tarif":0.015,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    // Pelaksanaan
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"0-90","Tarif":0.0056,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"0-90","Tarif":0.0128,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"0-90","Tarif":0.005,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"0-90","Tarif":0.005,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"91-180","Tarif":0.00875,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"91-180","Tarif":0.0257,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"91-180","Tarif":0.008,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"91-180","Tarif":0.008,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"181-270","Tarif":0.01,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"181-270","Tarif":0.0385,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"181-270","Tarif":0.01,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"181-270","Tarif":0.01,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"271-365","Tarif":0.014,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"271-365","Tarif":0.0513,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"271-365","Tarif":0.014,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"271-365","Tarif":0.014,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"366-1825","Tarif":0.014,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"366-1825","Tarif":0.0513,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"366-1825","Tarif":0.014,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pelaksanaan","JangkaWaktu":"366-1825","Tarif":0.014,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    // Pemeliharaan
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"0-90","Tarif":0.0056,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"0-90","Tarif":0.0046,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"0-90","Tarif":0.005,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"0-90","Tarif":0.005,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"91-180","Tarif":0.00875,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"91-180","Tarif":0.0092,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"91-180","Tarif":0.008,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"91-180","Tarif":0.008,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"181-270","Tarif":0.01,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"181-270","Tarif":0.0138,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"181-270","Tarif":0.01,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"181-270","Tarif":0.01,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"271-365","Tarif":0.014,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"271-365","Tarif":0.0184,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"271-365","Tarif":0.014,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"271-365","Tarif":0.014,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Negara Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"366-1825","Tarif":0.014,"TarifMinimal":100000,"BiayaAdmin":150000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Jateng","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"366-1825","Tarif":0.0184,"TarifMinimal":75000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Rakyat Indonesia","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"366-1825","Tarif":0.014,"TarifMinimal":100000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+    {"Produk":"Kontra Bank Garansi","Bank":"Bank Mandiri","Layanan":"Jaminan Pemeliharaan","JangkaWaktu":"366-1825","Tarif":0.014,"TarifMinimal":150000,"BiayaAdmin":50000,"BiayaMaterai":10000},
+  ];
+
+  function hitung(){
+    const produk = document.getElementById("produk").value;
+        const nilaiInput = document.getElementById("nilaiJaminan");
+    const nilaiJaminan = parseFloat(nilaiInput.dataset.value || parseLocalizedNumber(nilaiInput.value));
+    const jangkaWaktuHari = parseInt(document.getElementById("jangkaWaktu").value,10);
+
+    if (isNaN(nilaiJaminan) || isNaN(jangkaWaktuHari)){
+      alert("Harap isi Nilai Jaminan dan Jangka Waktu dengan benar!");
+      return;
+    }
+
+    let tarifTxt = "";
+    let tarifMinimal = 0;
+    let biayaAdmin = 0;
+    let biayaMaterai = 0;
+    let ijp = 0;
+
+    if (produk === "KBG"){
+      const bank = document.getElementById("bankKBG").value;
+      const layanan = document.getElementById("layananKBG").value;
+
+      const tarifData = dataKBG.find(item =>
+        item.Produk === "Kontra Bank Garansi" &&
+        item.Bank === bank &&
+        item.Layanan === layanan &&
+        jangkaWaktuHari >= parseInt(item.JangkaWaktu.split("-")[0],10) &&
+        jangkaWaktuHari <= parseInt(item.JangkaWaktu.split("-")[1],10)
+      );
+
+      if (!tarifData){
+        alert("Data tarif KBG tidak ditemukan.");
+        document.getElementById("hasilPerhitungan").style.display = "none";
+        return;
+      }
+
+      if (jangkaWaktuHari > 365){
+        ijp = Math.round((jangkaWaktuHari / 365) * tarifData.Tarif * nilaiJaminan);
+      } else {
+        ijp = Math.round(Math.max(nilaiJaminan * tarifData.Tarif, tarifData.TarifMinimal));
+      }
+
+      tarifTxt = formatPercent(tarifData.Tarif);
+      tarifMinimal = tarifData.TarifMinimal;
+      biayaAdmin = tarifData.BiayaAdmin;
+      biayaMaterai = tarifData.BiayaMaterai;
+
+      document.getElementById("rowTarifMinimal").style.display = "";
+      document.getElementById("outProduk").textContent = "Kontra Bank Garansi";
+    }
+
+    if (produk === "SB"){
+      const rate = parseFloat(document.getElementById("jenisJaminanSB").value);
+
+      const tarifAwal = (jangkaWaktuHari <= 90)
+        ? (rate * nilaiJaminan)
+        : ((jangkaWaktuHari / 90) * (rate * nilaiJaminan));
+
+      tarifMinimal = 75000;
+      biayaAdmin = 20000;
+      biayaMaterai = 10000;
+
+      ijp = Math.ceil(Math.max(tarifAwal, tarifMinimal));
+      tarifTxt = formatPercent(rate);
+
+      document.getElementById("rowTarifMinimal").style.display = "";
+      document.getElementById("outProduk").textContent = "Surety Bond";
+    }
+
+    const totalCharge = ijp + biayaAdmin + biayaMaterai;
+
+    document.getElementById("tarif").textContent = tarifTxt;
+    document.getElementById("tarifMinimal").textContent = formatCurrencyIDR(tarifMinimal, 0);
+    document.getElementById("biayaAdmin").textContent = formatCurrencyIDR(biayaAdmin, 0);
+    document.getElementById("biayaMaterai").textContent = formatCurrencyIDR(biayaMaterai, 0);
+    document.getElementById("ijp").textContent = formatCurrencyIDR(ijp, 0);
+    document.getElementById("totalCharge").textContent = formatCurrencyIDR(totalCharge, 0);
+
+    document.getElementById("hasilPerhitungan").style.display = "block";
+    document.getElementById("hasilPerhitungan").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function hapusData(){
+    document.getElementById("produk").value = "KBG";
+    document.getElementById("layananKBG").selectedIndex = 0;
+    document.getElementById("bankKBG").selectedIndex = 0;
+    document.getElementById("jenisJaminanSB").selectedIndex = 0;
+
+    document.getElementById("nilaiJaminan").value = "";
+    document.getElementById("nilaiJaminanRp").value = "Rp 0";
+    document.getElementById("jangkaWaktu").value = "";
+
+    document.getElementById("hasilPerhitungan").style.display = "none";
+    document.querySelectorAll("#hasilPerhitungan span").forEach(s => s.textContent="");
+
+    onProdukChange();
+  initNilaiJaminanHandlers();
+  updateNilaiJaminanUI(true);
+  }
+
+ 
+
+
+</script>
+</body>
+</html>
